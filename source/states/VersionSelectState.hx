@@ -20,16 +20,9 @@ class VersionSelectState extends MusicBeatState
 	var typed:Float = 0;
 	static final TITLE:String = "> TIME MACHINE: SELECT VERSION_";
 
-	// Недели года узнаются по имени файла: "2026_name.json" или "2027_name.json".
-	// Если для выбранного года нет ни одной такой недели, показываются все.
+	// Год берётся из имени файла недели: "weekm2026.json", "weeka2027.json" и т.д.
 	public static function weekAllowed(name:String):Bool
-	{
-		var mine:String = year + "_";
-		if (name.startsWith(mine)) return true;
-		for (other in backend.WeekData.weeksList)
-			if (other.startsWith(mine)) return false;
-		return true;
-	}
+		return name.indexOf(Std.string(year)) != -1;
 
 	override function create()
 	{

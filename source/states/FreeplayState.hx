@@ -91,6 +91,15 @@ class FreeplayState extends MusicBeatState
 		}
 		Mods.loadTopMod();
 
+		// в этом году ещё нет песен: возвращаемся в меню, а не падаем
+		if (songs.length < 1)
+		{
+			FlxG.sound.play(Paths.sound('cancelMenu'));
+			MusicBeatState.switchState(new MainMenuState());
+			super.create();
+			return;
+		}
+
 		customBG = MenuPic.hasArt('freeplay_bg');
 		bg = new FlxSprite().loadGraphic(Paths.image(customBG ? 'custom/freeplay_bg' : 'menuDesat'));
 		bg.antialiasing = ClientPrefs.data.antialiasing;
@@ -207,6 +216,12 @@ class FreeplayState extends MusicBeatState
 	var holdTime:Float = 0;
 	override function update(elapsed:Float)
 	{
+		if (songs.length < 1)
+		{
+			super.update(elapsed);
+			return;
+		}
+
 		if (FlxG.sound.music.volume < 0.7)
 		{
 			FlxG.sound.music.volume += 0.5 * FlxG.elapsed;

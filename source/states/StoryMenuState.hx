@@ -78,6 +78,9 @@ class StoryMenuState extends MusicBeatState
 		trackText.setFormat(Paths.font("vcr.ttf"), 22, FlxColor.WHITE, CENTER, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
 		add(trackText);
 
+		if (loadedWeeks.length < 1)
+			trackText.text = "COMING SOON";
+
 		changeWeek();
 		for (i in 0...weekTexts.length)
 			weekTexts[i].y = targetY(i);
