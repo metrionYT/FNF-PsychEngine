@@ -28,7 +28,7 @@ jobs:
           haxelib --quiet install tjson 1.4.0
           haxelib --quiet install hxCodec 3.0.2
           haxelib git flxanimate https://github.com/ShadowMario/flxanimate 6d11b11f65f822a2a2ad01018fa8bcea0437bf5a
-          haxelib git linc_luajit https://github.com/superpowers04/linc_luajit daf0664aee99aa8b8d6bdd1eda993a1c3a399067
+          haxelib git linc_luajit https://github.com/superpowers04/linc_luajit 633fcc051399afed6781dd60cbf30ed8c3fe2c5a
           haxelib set lime 8.1.2
           haxelib set openfl 9.3.3
           haxelib set flixel 5.5.0

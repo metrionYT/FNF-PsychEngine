@@ -22,6 +22,11 @@ class StoryMenuState extends MusicBeatState
 	var trackText:FlxText;
 
 	var curDifficulty:Int = 0;
+
+	// слайд-шоу: week_<неделя>_1.png, _2.png и т.д.
+	var frameCount:Int = 0;
+	var frameIndex:Int = 0;
+	var frameTime:Float = 0;
 	var selectedWeek:Bool = false;
 
 	override function create()
@@ -102,6 +107,18 @@ class StoryMenuState extends MusicBeatState
 	{
 		if (FlxG.sound.music != null) Conductor.songPosition = FlxG.sound.music.time;
 
+		if (frameCount > 1)
+		{
+			frameTime += elapsed;
+			if (frameTime >= 1.5)
+			{
+				frameTime = 0;
+				frameIndex = (frameIndex + 1) % frameCount;
+				art.load('week_' + loadedWeeks[curWeek].fileName + '_' + (frameIndex + 1), 0xFF2563EB);
+				art.bump(0.05);
+			}
+		}
+
 		var smooth:Float = Math.exp(-elapsed * 12);
 		for (i in 0...weekTexts.length)
 		{
@@ -167,7 +184,14 @@ class StoryMenuState extends MusicBeatState
 		for (i in 0...weekTexts.length)
 			weekTexts[i].color = (i == curWeek) ? (locked ? FlxColor.RED : FlxColor.YELLOW) : 0xFFAAAAAA;
 
-		art.load('week_' + week.fileName, 0xFF2563EB);
+		var pic:String = 'week_' + week.fileName;
+		frameCount = 0;
+		while (MenuPic.hasArt(pic + '_' + (frameCount + 1))) frameCount++;
+		frameIndex = 0;
+		frameTime = 0;
+		if (frameCount > 0) pic += '_1';
+		else if (!MenuPic.hasArt(pic) && MenuPic.hasArt('week_default')) pic = 'week_default';
+		art.load(pic, 0xFF2563EB);
 		art.slideIn();
 
 		var tracks:Array<String> = [for (song in week.songs) Std.string(song[0])];

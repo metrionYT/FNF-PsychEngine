@@ -61,7 +61,7 @@ class MainMenuState extends MusicBeatState
 		for (i in 0...optionShit.length)
 		{
 			var item = new MenuPic(60 + i * 20, 70 + i * spacing, 400, 85);
-			item.load('btn_' + optionShit[i], COLORS[i % COLORS.length]);
+			item.load('btn_' + optionShit[i], COLORS[i % COLORS.length], optionShit[i].replace('_', ' ').toUpperCase());
 			item.slideIn(-500 - i * 200);
 			menuItems.add(item);
 		}

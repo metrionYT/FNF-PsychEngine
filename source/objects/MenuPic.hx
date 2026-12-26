@@ -34,7 +34,7 @@ class MenuPic extends FlxSprite
 	public static function hasArt(name:String):Bool
 		return Paths.fileExists('images/custom/$name.png', AssetType.IMAGE);
 
-	public function load(name:String, color:FlxColor):MenuPic
+	public function load(name:String, color:FlxColor, ?text:String):MenuPic
 	{
 		var key:String = Mods.currentModDirectory + '/' + name;
 		if (current == key) return this;
@@ -54,8 +54,8 @@ class MenuPic extends FlxSprite
 		else
 		{
 			makeGraphic(boxWidth, boxHeight, color, true);
-			var label = new FlxText(0, 0, boxWidth - 20, 'custom/$name.png', 22);
-			label.setFormat(Paths.font("vcr.ttf"), 22, FlxColor.WHITE, CENTER, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
+			var label = new FlxText(0, 0, boxWidth - 20, (text != null) ? text : 'custom/$name.png', 22);
+			label.setFormat(Paths.font("vcr.ttf"), (text != null) ? 36 : 22, FlxColor.WHITE, CENTER, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
 			label.drawFrame(true);
 			stamp(label, 10, Std.int((boxHeight - label.height) / 2));
 			label.destroy();

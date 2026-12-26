@@ -544,7 +544,9 @@ class FreeplayState extends MusicBeatState
 		changeDiff();
 		_updateSongLastDifficulty();
 
-		art.load('song_' + Paths.formatToSongPath(songs[curSelected].songName), songs[curSelected].color);
+		var pic:String = 'song_' + Paths.formatToSongPath(songs[curSelected].songName);
+		if (!MenuPic.hasArt(pic)) pic = 'song_default';
+		art.load(pic, songs[curSelected].color);
 		art.slideIn();
 	}
 
