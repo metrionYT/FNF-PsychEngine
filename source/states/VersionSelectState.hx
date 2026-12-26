@@ -1,0 +1,154 @@
+package states;
+
+class VersionSelectState extends MusicBeatState
+{
+	// выбранный год, доступен из любого меню: VersionSelectState.year
+	public static var year:Int = 2027;
+
+	// сюда добавлять/убирать версии
+	static final YEARS:Array<Int> = [2026, 2027];
+	static final GREEN:FlxColor = 0xFF00FF66;
+	static final CHARS:String = "01ABCDEF#$%&<>*";
+
+	var rain:FlxTypedGroup<FlxText>;
+	var cards:Array<FlxSprite> = [];
+	var labels:Array<FlxText> = [];
+	var title:FlxText;
+
+	var curSelected:Int = 1;
+	var chosen:Bool = false;
+	var typed:Float = 0;
+	static final TITLE:String = "> TIME MACHINE: SELECT VERSION_";
+
+	// Недели года узнаются по имени файла: "2026_name.json" или "2027_name.json".
+	// Если для выбранного года нет ни одной такой недели, показываются все.
+	public static function weekAllowed(name:String):Bool
+	{
+		var mine:String = year + "_";
+		if (name.startsWith(mine)) return true;
+		for (other in backend.WeekData.weeksList)
+			if (other.startsWith(mine)) return false;
+		return true;
+	}
+
+	override function create()
+	{
+		super.create();
+		add(new FlxSprite().makeGraphic(FlxG.width, FlxG.height, 0xFF001A08));
+
+		// "матричный дождь"
+		rain = new FlxTypedGroup<FlxText>();
+		add(rain);
+		for (i in 0...40)
+		{
+			var column = new FlxText(i * 32, FlxG.random.float(-700, 0), 32, randomColumn(), 20);
+			column.setFormat(Paths.font("vcr.ttf"), 20, GREEN, CENTER);
+			column.alpha = FlxG.random.float(0.1, 0.45);
+			column.velocity.y = FlxG.random.float(80, 260);
+			rain.add(column);
+		}
+
+		title = new FlxText(0, 80, FlxG.width, "", 40);
+		title.setFormat(Paths.font("vcr.ttf"), 40, GREEN, CENTER);
+		add(title);
+
+		for (i in 0...YEARS.length)
+		{
+			var card = new FlxSprite().makeGraphic(360, 240, FlxColor.WHITE);
+			card.x = FlxG.width / 2 + (i - YEARS.length / 2) * 440 + 40;
+			card.y = 260;
+			cards.push(card);
+			add(card);
+
+			var label = new FlxText(card.x, card.y + 85, card.width, Std.string(YEARS[i]), 64);
+			label.setFormat(Paths.font("vcr.ttf"), 64, GREEN, CENTER);
+			labels.push(label);
+			add(label);
+		}
+
+		var hint = new FlxText(0, FlxG.height - 60, FlxG.width, "CLICK A YEAR  /  ARROWS + ENTER", 20);
+		hint.setFormat(Paths.font("vcr.ttf"), 20, GREEN, CENTER);
+		add(hint);
+
+		FlxG.mouse.visible = true;
+		changeSelection(0);
+	}
+
+	override function update(elapsed:Float)
+	{
+		super.update(elapsed);
+
+		// печатающийся заголовок
+		typed = Math.min(typed + elapsed * 25, TITLE.length);
+		title.text = TITLE.substr(0, Std.int(typed));
+
+		for (column in rain)
+		{
+			if (column.y > FlxG.height)
+			{
+				column.text = randomColumn();
+				column.y = -column.height;
+			}
+		}
+
+		for (i in 0...cards.length)
+		{
+			var target:Float = (i == curSelected) ? 1.12 : 0.95;
+			var scale:Float = FlxMath.lerp(target, cards[i].scale.x, Math.exp(-elapsed * 12));
+			cards[i].scale.set(scale, scale);
+			labels[i].scale.set(scale, scale);
+		}
+
+		if (chosen) return;
+
+		for (i in 0...cards.length)
+		{
+			if (!FlxG.mouse.overlaps(cards[i])) continue;
+			if (i != curSelected) changeSelection(i - curSelected);
+			if (FlxG.mouse.justPressed) choose();
+		}
+
+		if (controls.UI_LEFT_P) changeSelection(-1);
+		if (controls.UI_RIGHT_P) changeSelection(1);
+		if (controls.ACCEPT) choose();
+	}
+
+	function changeSelection(change:Int)
+	{
+		if (change != 0) FlxG.sound.play(Paths.sound('scrollMenu'));
+		curSelected = FlxMath.wrap(curSelected + change, 0, YEARS.length - 1);
+
+		for (i in 0...cards.length)
+		{
+			var selected:Bool = (i == curSelected);
+			cards[i].color = selected ? GREEN : 0xFF003D18;
+			labels[i].color = selected ? FlxColor.BLACK : GREEN;
+		}
+	}
+
+	function choose()
+	{
+		if (chosen) return;
+		chosen = true;
+		year = YEARS[curSelected];
+
+		FlxG.sound.play(Paths.sound('confirmMenu'));
+		FlxG.camera.flash(GREEN, 0.5);
+		FlxG.camera.shake(0.01, 0.8);
+		FlxTween.tween(FlxG.camera, {zoom: 2.5}, 1, {ease: FlxEase.expoIn});
+
+		new FlxTimer().start(1, function(tmr:FlxTimer)
+		{
+			FlxG.mouse.visible = false;
+			MusicBeatState.switchState(new MainMenuState());
+		});
+	}
+
+	static function randomColumn():String
+	{
+		var text:String = "";
+		for (i in 0...FlxG.random.int(8, 22))
+			text += CHARS.charAt(FlxG.random.int(0, CHARS.length - 1)) + "\n";
+		return text;
+	}
+}

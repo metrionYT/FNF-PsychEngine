@@ -1,0 +1,37 @@
+КАК МЕНЯТЬ КАРТИНКИ (пересобирать игру не нужно)
+
+Клади png в папку игры:  mods/images/custom/
+Пока картинки нет, в игре видна цветная заглушка с нужным именем файла.
+
+ФОНЫ (1280x720)
+  main_bg.png          главное меню
+  story_bg.png         сторимод
+  freeplay_bg.png      фриплей
+
+КНОПКИ главного меню (400x85)
+  btn_story_mode.png
+  btn_freeplay.png
+  btn_mods.png
+  btn_awards.png
+  btn_credits.png
+  btn_options.png
+
+КАРТИНКИ справа в главном меню (560x560), по одной на кнопку
+  art_story_mode.png, art_freeplay.png, art_mods.png,
+  art_awards.png, art_credits.png, art_options.png
+
+СТОРИМОД, картинка 4:3 (640x480)
+  week_ИМЯФАЙЛАНЕДЕЛИ.png
+  пример: неделя weeks/2027_intro.json  ->  week_2027_intro.png
+
+ФРИПЛЕЙ, картинка справа (500x500)
+  song_имя-песни.png   (маленькими буквами, вместо пробелов дефис)
+  пример: Dad Battle  ->  song_dad-battle.png
+
+АНИМАЦИЯ
+  Рядом с png положи xml с тем же именем (формат Sparrow из Adobe Animate),
+  и картинка будет проигрывать все кадры по кругу.
+
+НЕДЕЛИ ПО ГОДАМ
+  Файл недели начинается с года: 2026_название.json или 2027_название.json.
+  Пока у выбранного года нет ни одной такой недели, показываются все.

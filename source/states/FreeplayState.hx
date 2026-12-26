@@ -6,6 +6,7 @@ import backend.Song;
 
 import objects.HealthIcon;
 import objects.MusicPlayer;
+import objects.MenuPic;
 
 import substates.GameplayChangersSubstate;
 import substates.ResetScoreSubState;
@@ -47,6 +48,8 @@ class FreeplayState extends MusicBeatState
 	var bottomBG:FlxSprite;
 
 	var player:MusicPlayer;
+	var art:MenuPic;
+	var customBG:Bool = false;
 
 	override function create()
 	{
@@ -63,7 +66,7 @@ class FreeplayState extends MusicBeatState
 		#end
 
 		for (i in 0...WeekData.weeksList.length) {
-			if(weekIsLocked(WeekData.weeksList[i])) continue;
+			if(weekIsLocked(WeekData.weeksList[i]) || !VersionSelectState.weekAllowed(WeekData.weeksList[i])) continue;
 
 			var leWeek:WeekData = WeekData.weeksLoaded.get(WeekData.weeksList[i]);
 			var leSongs:Array<String> = [];
@@ -88,10 +91,17 @@ class FreeplayState extends MusicBeatState
 		}
 		Mods.loadTopMod();
 
-		bg = new FlxSprite().loadGraphic(Paths.image('menuDesat'));
+		customBG = MenuPic.hasArt('freeplay_bg');
+		bg = new FlxSprite().loadGraphic(Paths.image(customBG ? 'custom/freeplay_bg' : 'menuDesat'));
 		bg.antialiasing = ClientPrefs.data.antialiasing;
 		add(bg);
+		if (customBG) bg.setGraphicSize(FlxG.width, FlxG.height);
+		bg.updateHitbox();
 		bg.screenCenter();
+
+		art = new MenuPic(700, 120, 500, 500);
+		art.floatPower = 10;
+		add(art);
 
 		grpSongs = new FlxTypedGroup<Alphabet>();
 		add(grpSongs);
@@ -102,7 +112,7 @@ class FreeplayState extends MusicBeatState
 			songText.targetY = i;
 			grpSongs.add(songText);
 
-			songText.scaleX = Math.min(1, 980 / songText.width);
+			songText.scaleX = Math.min(1, 470 / songText.width);
 			songText.snapToPosition();
 
 			Mods.currentModDirectory = songs[i].folder;
@@ -150,8 +160,8 @@ class FreeplayState extends MusicBeatState
 		add(missingText);
 
 		if(curSelected >= songs.length) curSelected = 0;
-		bg.color = songs[curSelected].color;
-		intendedColor = bg.color;
+		if (!customBG) bg.color = songs[curSelected].color;
+		intendedColor = songs[curSelected].color;
 		lerpSelected = curSelected;
 
 		curDifficulty = Math.round(Math.max(0, Difficulty.defaultList.indexOf(lastDifficultyName)));
@@ -201,6 +211,7 @@ class FreeplayState extends MusicBeatState
 		{
 			FlxG.sound.music.volume += 0.5 * FlxG.elapsed;
 		}
+		if (!player.playingMusic) Conductor.songPosition = FlxG.sound.music.time;
 		lerpScore = Math.floor(FlxMath.lerp(intendedScore, lerpScore, Math.exp(-elapsed * 24)));
 		lerpRating = FlxMath.lerp(intendedRating, lerpRating, Math.exp(-elapsed * 12));
 
@@ -468,7 +479,7 @@ class FreeplayState extends MusicBeatState
 			curSelected = 0;
 			
 		var newColor:Int = songs[curSelected].color;
-		if(newColor != intendedColor) {
+		if(!customBG && newColor != intendedColor) {
 			if(colorTween != null) {
 				colorTween.cancel();
 			}
@@ -516,6 +527,15 @@ class FreeplayState extends MusicBeatState
 
 		changeDiff();
 		_updateSongLastDifficulty();
+
+		art.load('song_' + Paths.formatToSongPath(songs[curSelected].songName), songs[curSelected].color);
+		art.slideIn();
+	}
+
+	override function beatHit()
+	{
+		super.beatHit();
+		if (art != null) art.bump(0.04);
 	}
 
 	inline private function _updateSongLastDifficulty()
