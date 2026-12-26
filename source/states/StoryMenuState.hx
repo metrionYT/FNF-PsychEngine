@@ -160,6 +160,7 @@ class StoryMenuState extends MusicBeatState
 		PlayState.storyWeek = WeekData.weeksList.indexOf(week.fileName);
 
 		Difficulty.loadFromWeek();
+		if (Difficulty.list.contains('Hard')) Difficulty.list = ['Hard']; // сложность в моде одна
 		curDifficulty = Std.int(Math.max(0, Difficulty.list.indexOf(Difficulty.getDefault())));
 
 		var locked:Bool = weekIsLocked(week.fileName);
