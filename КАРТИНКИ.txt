@@ -11,14 +11,12 @@
 КНОПКИ главного меню (400x85)
   btn_story_mode.png
   btn_freeplay.png
-  btn_mods.png
-  btn_awards.png
   btn_credits.png
   btn_options.png
 
 КАРТИНКИ справа в главном меню (560x560), по одной на кнопку
-  art_story_mode.png, art_freeplay.png, art_mods.png,
-  art_awards.png, art_credits.png, art_options.png
+  art_story_mode.png, art_freeplay.png,
+  art_credits.png, art_options.png
 
 СТОРИМОД, картинка 4:3 (640x480)
   week_ИМЯФАЙЛАНЕДЕЛИ.png
