@@ -21,9 +21,23 @@ class VersionSelectState extends MusicBeatState
 	var typed:Float = 0;
 	static final TITLE:String = "> TIME MACHINE: SELECT VERSION_";
 
-	// Год берётся из имени файла недели: "weekm2026.json", "weeka2027.json" и т.д.
+	// Неделя относится к 2027, если у неё есть сложность "2027".
+	// Иначе год берётся из имени файла: weekm2026.json, weekm2027.json.
 	public static function weekAllowed(name:String):Bool
+	{
+		var week = backend.WeekData.weeksLoaded.get(name);
+		if (week != null && week.difficulties != null)
+			for (diff in week.difficulties.split(','))
+				if (diff.trim() == '2027') return year == 2027;
 		return name.indexOf(Std.string(year)) != -1;
+	}
+
+	// в моде одна сложность: "2027" для версии 2027, иначе Hard
+	public static function pickDifficulty()
+	{
+		if (year == 2027 && backend.Difficulty.list.contains('2027')) backend.Difficulty.list = ['2027'];
+		else if (backend.Difficulty.list.contains('Hard')) backend.Difficulty.list = ['Hard'];
+	}
 
 	override function create()
 	{

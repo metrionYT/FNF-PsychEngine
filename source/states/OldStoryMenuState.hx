@@ -425,7 +425,7 @@ class OldStoryMenuState extends MusicBeatState
 		PlayState.storyWeek = WeekData.weeksList.indexOf(leWeek.fileName);
 
 		Difficulty.loadFromWeek();
-		if (Difficulty.list.contains('Hard')) Difficulty.list = ['Hard'];
+		VersionSelectState.pickDifficulty();
 		difficultySelectors.visible = unlocked;
 
 		if(Difficulty.list.contains(Difficulty.getDefault()))
