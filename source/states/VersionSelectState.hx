@@ -56,8 +56,8 @@ class VersionSelectState extends MusicBeatState
 		FlxG.camera.scroll.y = FlxMath.lerp((FlxG.mouse.screenY - FlxG.height / 2) * 0.03, FlxG.camera.scroll.y, k);
 	}
 
-	// шуточные надписи, свой список: mods/data/timemachinewords.txt (по фразе на строку)
-	static function funnyWords():Array<String>
+	// смешной "код" на фоне, свой список: mods/data/timemachinewords.txt (по строке на строку)
+	static function funnyCode():Array<String>
 	{
 		#if sys
 		var path:String = 'mods/data/timemachinewords.txt';
@@ -67,21 +67,39 @@ class VersionSelectState extends MusicBeatState
 			if (lines.length > 0) return lines;
 		}
 		#end
-		return ['metrion is cooked', 'skill issue', 'touch grass', 'metrion forgot the .json', 'who let metrion code',
-			'i love .json files', 'metrion vs homework', 'bro thinks he is a hacker', 'it works on my pc', '13 is lucky',
-			'metrion is 1k robux short', 'go to sleep', 'certified FNF moment', 'holiday arc'];
+		return [
+			'if (homework != null) ignore(homework);',
+			'var braincells:Int = 1;',
+			'// TODO: fix this later (never)',
+			'catch (e) { cry(); }',
+			'git commit -m "idk it works"',
+			'function study() return false;',
+			'if (bug) bug = feature;',
+			'throw new Error("skill issue");',
+			'for (i in 0...9999) procrastinate();',
+			'import brain; // ERROR: not found',
+			'// do not touch. nobody knows why',
+			'player.miss(); player.blame(keyboard);',
+			'if (lag) scream();',
+			'while (!sleeping) scroll();',
+			'return fridge.check(again);',
+			'Sys.println("it works on my pc");',
+			'alarm.snooze(); alarm.snooze();',
+			'password = "password123"; // secure',
+			'try { touchGrass(); } catch (e) {}',
+			'sleep.schedule = null;'
+		];
 	}
 
-	var words:Array<String>;
-	var wordGroup:FlxTypedGroup<FlxText>;
+	var codeLines:Array<String>;
+	var codeGroup:FlxTypedGroup<FlxText>;
+	var codeNext:Int = 0;
 
-	function resetWord(word:FlxText, y:Float)
+	function nextCode(line:FlxText)
 	{
-		word.text = FlxG.random.getObject(words);
-		word.setPosition(FlxG.random.float(0, FlxG.width - word.width), y);
-		word.velocity.y = FlxG.random.float(50, 130);
-		word.angle = FlxG.random.float(-12, 12);
-		word.alpha = FlxG.random.float(0.35, 0.7);
+		var indent:String = ['', '    ', '        '][FlxG.random.int(0, 2)];
+		line.text = indent + codeLines[codeNext % codeLines.length];
+		codeNext++;
 	}
 
 	// Неделя относится к 2027, если у неё есть сложность "2027".
@@ -121,16 +139,20 @@ class VersionSelectState extends MusicBeatState
 			rain.add(column);
 		}
 
-		words = funnyWords();
-		wordGroup = new FlxTypedGroup<FlxText>();
-		add(wordGroup);
-		for (i in 0...9)
-		{
-			var word = new FlxText(0, 0, 0, '', 28);
-			word.setFormat(Paths.font("vcr.ttf"), 28, FlxColor.WHITE, LEFT, FlxTextBorderStyle.OUTLINE, GREEN);
-			resetWord(word, -60 + i * 90);
-			wordGroup.add(word);
-		}
+		codeLines = funnyCode();
+		FlxG.random.shuffle(codeLines);
+		codeGroup = new FlxTypedGroup<FlxText>();
+		add(codeGroup);
+		// две колонки кода, строки ползут вверх
+		for (column in 0...2)
+			for (i in 0...18)
+			{
+				var line = new FlxText(40 + column * 640, 170 + i * 34, 0, '', 18);
+				line.setFormat(Paths.font("vcr.ttf"), 18, GREEN, LEFT, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
+				line.velocity.y = -45;
+				nextCode(line);
+				codeGroup.add(line);
+			}
 
 		console = new FlxText(60, 40, FlxG.width - 120, "", 26);
 		console.setFormat(Paths.font("vcr.ttf"), 26, GREEN, LEFT, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
@@ -201,8 +223,16 @@ class VersionSelectState extends MusicBeatState
 			}
 		}
 
-		for (word in wordGroup)
-			if (word.y > FlxG.height) resetWord(word, -50);
+		for (line in codeGroup)
+		{
+			if (line.y < 140)
+			{
+				line.y += 18 * 34;
+				nextCode(line);
+			}
+			// тает у верха, чтобы не мешать терминалу
+			line.alpha = FlxMath.bound((line.y - 150) / 80, 0, 0.6);
+		}
 
 		// помехи
 		for (bar in glitches)
