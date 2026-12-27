@@ -7,7 +7,7 @@ class VersionSelectState extends MusicBeatState
 	public static var picked:Bool = false;
 
 	static final YEARS:Array<Int> = [2021, 2026, 2027];
-	static final NAMES:Array<String> = ['ORIGINS', 'VERSION 1', 'VERSION 2'];
+	static final NAMES:Array<String> = ['VS Metrion V1', 'VS Metrioverse', 'VS Metrioverse V2'];
 	static final GREEN:FlxColor = 0xFF00FF66;
 	static final CHARS:String = "01ABCDEF#$%&<>*";
 	static final BOOT:Array<String> = [
@@ -35,6 +35,10 @@ class VersionSelectState extends MusicBeatState
 	var arrived:Bool = false;
 	var time:Float = 0;
 
+	// название окна и панели задач под выбранную версию
+	static function updateTitle()
+		lime.app.Application.current.window.title = NAMES[YEARS.indexOf(year)];
+
 	// Неделя относится к 2027, если у неё есть сложность "2027".
 	// Иначе год берётся из имени файла: weekm2021.json, weekm2026.json.
 	public static function weekAllowed(name:String):Bool
@@ -56,6 +60,7 @@ class VersionSelectState extends MusicBeatState
 	override function create()
 	{
 		super.create();
+		updateTitle();
 		startYear = shownYear = year;
 		add(new FlxSprite().makeGraphic(FlxG.width, FlxG.height, 0xFF001A08));
 
@@ -273,6 +278,7 @@ class VersionSelectState extends MusicBeatState
 		chosen = true;
 		picked = true;
 		year = YEARS[curSelected];
+		updateTitle();
 
 		if (FlxG.sound.music != null) FlxG.sound.music.fadeOut(2.5);
 		FlxG.sound.play(Paths.sound('confirmMenu'));
