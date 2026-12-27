@@ -131,6 +131,12 @@ class MusicBeatState extends FlxUIState
 
 	public static function switchState(nextState:FlxState = null) {
 		if(nextState == null) nextState = FlxG.state;
+		// версия 2026 открывает старые меню
+		if (backend.OldAssets.active && nextState != FlxG.state)
+		{
+			if (Std.isOfType(nextState, states.MainMenuState)) nextState = new states.OldMainMenuState();
+			else if (Std.isOfType(nextState, states.StoryMenuState)) nextState = new states.OldStoryMenuState();
+		}
 		if(nextState == FlxG.state)
 		{
 			resetState();

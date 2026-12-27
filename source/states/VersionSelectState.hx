@@ -126,6 +126,7 @@ class VersionSelectState extends MusicBeatState
 		year = YEARS[curSelected];
 
 		FlxG.sound.play(Paths.sound('confirmMenu'));
+		FlxG.sound.playMusic(Paths.music('freakyMenu'), 0.7); // у каждого года своя музыка
 		FlxG.camera.flash(GREEN, 0.5);
 		FlxG.camera.shake(0.01, 0.8);
 		FlxTween.tween(FlxG.camera, {zoom: 2.5}, 1, {ease: FlxEase.expoIn});

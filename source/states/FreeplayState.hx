@@ -100,7 +100,8 @@ class FreeplayState extends MusicBeatState
 			return;
 		}
 
-		customBG = MenuPic.hasArt('freeplay_bg');
+		var classic:Bool = backend.OldAssets.active; // 2026: вид как раньше
+		customBG = !classic && MenuPic.hasArt('freeplay_bg');
 		bg = new FlxSprite().loadGraphic(Paths.image(customBG ? 'custom/freeplay_bg' : 'menuDesat'));
 		bg.antialiasing = ClientPrefs.data.antialiasing;
 		add(bg);
@@ -110,7 +111,7 @@ class FreeplayState extends MusicBeatState
 
 		art = new MenuPic(640, 100, 640, 640); // вплотную к правому и нижнему краю
 		art.floatPower = 8;
-		add(art);
+		if (!classic) add(art);
 
 		grpSongs = new FlxTypedGroup<Alphabet>();
 		add(grpSongs);
@@ -122,9 +123,14 @@ class FreeplayState extends MusicBeatState
 			grpSongs.add(songText);
 
 			// ровный столбик слева, буквы чуть меньше
-			songText.scaleX = Math.min(0.75, 440 / songText.width);
-			songText.scaleY = 0.75;
-			songText.distancePerItem.x = 0;
+			if (classic)
+				songText.scaleX = Math.min(1, 980 / songText.width);
+			else
+			{
+				songText.scaleX = Math.min(0.75, 440 / songText.width);
+				songText.scaleY = 0.75;
+				songText.distancePerItem.x = 0;
+			}
 			songText.snapToPosition();
 
 			Mods.currentModDirectory = songs[i].folder;

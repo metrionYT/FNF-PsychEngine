@@ -35,7 +35,9 @@ class CreditsState extends MusicBeatState
 		add(grpOptions);
 
 		#if MODS_ALLOWED
-		for (mod in Mods.parseList().enabled) pushModCreditsToList(mod);
+		var oldCredits:String = backend.OldAssets.find('credits', 'txt');
+		if (oldCredits != null) pushModCreditsToList(null, oldCredits);
+		else for (mod in Mods.parseList().enabled) pushModCreditsToList(mod);
 		#end
 
 		var defaultList:Array<Array<String>> = [ //Name - Icon name - Description - Link - BG Color
@@ -259,11 +261,12 @@ class CreditsState extends MusicBeatState
 	}
 
 	#if MODS_ALLOWED
-	function pushModCreditsToList(folder:String)
+	function pushModCreditsToList(folder:String, ?path:String)
 	{
 		var creditsFile:String = null;
 		if(folder != null && folder.trim().length > 0) creditsFile = Paths.mods(folder + '/data/credits.txt');
 		else creditsFile = Paths.mods('data/credits.txt');
+		if(path != null) creditsFile = path;
 
 		if (FileSystem.exists(creditsFile))
 		{

@@ -221,7 +221,8 @@ class Paths
 		var file:String = null;
 
 		#if MODS_ALLOWED
-		file = modsImages(key);
+		file = OldAssets.find(key, 'png');
+		if (file == null) file = modsImages(key);
 		if (currentTrackedAssets.exists(file))
 		{
 			localTrackedAssets.push(file);
@@ -381,7 +382,8 @@ class Paths
 		#if MODS_ALLOWED
 		var xmlExists:Bool = false;
 
-		var xml:String = modsXml(key);
+		var xml:String = OldAssets.find(key, 'xml');
+		if (xml == null) xml = modsXml(key);
 		if(FileSystem.exists(xml)) xmlExists = true;
 
 		return FlxAtlasFrames.fromSparrow(imageLoaded, (xmlExists ? File.getContent(xml) : getPath('images/$key.xml', library)));
@@ -436,6 +438,11 @@ class Paths
 		if (path != null) modLibPath += '$path';
 
 		var file:String = modsSounds(modLibPath, key);
+		if (path == 'music')
+		{
+			var old:String = OldAssets.find(key, 'ogg');
+			if (old != null) file = old;
+		}
 		if(FileSystem.exists(file)) {
 			if(!currentTrackedSounds.exists(file))
 			{
