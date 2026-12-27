@@ -160,6 +160,11 @@ class TitleState extends MusicBeatState
 			FlxTransitionableState.skipNextTransIn = true;
 			FlxTransitionableState.skipNextTransOut = true;
 			MusicBeatState.switchState(new FlashingState());
+		} else if (!VersionSelectState.picked) {
+			// сначала машина времени, потом заставка мода
+			FlxTransitionableState.skipNextTransIn = true;
+			FlxTransitionableState.skipNextTransOut = true;
+			MusicBeatState.switchState(new VersionSelectState());
 		} else {
 			if (initialized)
 				startIntro();
@@ -416,7 +421,7 @@ class TitleState extends MusicBeatState
 					if (mustUpdate) {
 						MusicBeatState.switchState(new OutdatedState());
 					} else {
-						MusicBeatState.switchState(new VersionSelectState());
+						MusicBeatState.switchState(new MainMenuState());
 					}
 					closedState = true;
 				});

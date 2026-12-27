@@ -4,6 +4,7 @@ class VersionSelectState extends MusicBeatState
 {
 	// выбранный год, доступен из любого меню: VersionSelectState.year
 	public static var year:Int = 2027;
+	public static var picked:Bool = false;
 
 	// сюда добавлять/убирать версии
 	static final YEARS:Array<Int> = [2026, 2027];
@@ -62,6 +63,10 @@ class VersionSelectState extends MusicBeatState
 		var hint = new FlxText(0, FlxG.height - 60, FlxG.width, "CLICK A YEAR  /  ARROWS + ENTER", 20);
 		hint.setFormat(Paths.font("vcr.ttf"), 20, GREEN, CENTER);
 		add(hint);
+
+		// музыка машины времени: music/timemachineost.ogg
+		var theme = Paths.music('timemachineost');
+		if (theme != null) FlxG.sound.playMusic(theme, 0.8);
 
 		FlxG.mouse.visible = true;
 		changeSelection(0);
@@ -126,7 +131,8 @@ class VersionSelectState extends MusicBeatState
 		year = YEARS[curSelected];
 
 		FlxG.sound.play(Paths.sound('confirmMenu'));
-		FlxG.sound.playMusic(Paths.music('freakyMenu'), 0.7); // у каждого года своя музыка
+		picked = true;
+		if (FlxG.sound.music != null) FlxG.sound.music.fadeOut(0.9);
 		FlxG.camera.flash(GREEN, 0.5);
 		FlxG.camera.shake(0.01, 0.8);
 		FlxTween.tween(FlxG.camera, {zoom: 2.5}, 1, {ease: FlxEase.expoIn});
@@ -134,7 +140,15 @@ class VersionSelectState extends MusicBeatState
 		new FlxTimer().start(1, function(tmr:FlxTimer)
 		{
 			FlxG.mouse.visible = false;
-			MusicBeatState.switchState(new MainMenuState());
+			// заставка проигрывается заново, уже с музыкой и картинками выбранного года
+			if (FlxG.sound.music != null)
+			{
+				FlxG.sound.music.stop();
+				FlxG.sound.music = null;
+			}
+			TitleState.initialized = false;
+			TitleState.closedState = false;
+			MusicBeatState.switchState(new TitleState());
 		});
 	}
 
