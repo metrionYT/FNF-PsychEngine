@@ -29,6 +29,10 @@ class OldMainMenuState extends MusicBeatState
 
 	override function create()
 	{
+		// 2021: простое меню из трёх кнопок
+		if (VersionSelectState.year == 2021)
+			optionShit = ['story_mode', 'freeplay', 'options'];
+
 		#if MODS_ALLOWED
 		Mods.pushGlobalMods();
 		#end

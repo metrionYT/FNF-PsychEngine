@@ -6,23 +6,37 @@ class VersionSelectState extends MusicBeatState
 	public static var year:Int = 2027;
 	public static var picked:Bool = false;
 
-	// сюда добавлять/убирать версии
-	static final YEARS:Array<Int> = [2026, 2027];
+	static final YEARS:Array<Int> = [2021, 2026, 2027];
+	static final NAMES:Array<String> = ['ORIGINS', 'VERSION 1', 'VERSION 2'];
 	static final GREEN:FlxColor = 0xFF00FF66;
 	static final CHARS:String = "01ABCDEF#$%&<>*";
+	static final BOOT:Array<String> = [
+		'> CONNECTING TO TIMELINE...',
+		'> BYPASSING FIREWALL... OK',
+		'> CHARGING FLUX CORE... 100%',
+		'> ACCESS GRANTED. SELECT YEAR_'
+	];
 
 	var rain:FlxTypedGroup<FlxText>;
 	var cards:Array<FlxSprite> = [];
 	var labels:Array<FlxText> = [];
-	var title:FlxText;
+	var names:Array<FlxText> = [];
+	var glitches:Array<FlxSprite> = [];
+	var console:FlxText;
+	var counter:FlxText;
 
-	var curSelected:Int = 1;
-	var chosen:Bool = false;
+	var curSelected:Int = 2;
 	var typed:Float = 0;
-	static final TITLE:String = "> TIME MACHINE: SELECT VERSION_";
+	var ready:Bool = false;
+	var chosen:Bool = false;
+	var rewind:Float = 0;
+	var startYear:Int = 2027;
+	var shownYear:Int = 2027;
+	var arrived:Bool = false;
+	var time:Float = 0;
 
 	// Неделя относится к 2027, если у неё есть сложность "2027".
-	// Иначе год берётся из имени файла: weekm2026.json, weekm2027.json.
+	// Иначе год берётся из имени файла: weekm2021.json, weekm2026.json.
 	public static function weekAllowed(name:String):Bool
 	{
 		var week = backend.WeekData.weeksLoaded.get(name);
@@ -42,41 +56,67 @@ class VersionSelectState extends MusicBeatState
 	override function create()
 	{
 		super.create();
+		startYear = shownYear = year;
 		add(new FlxSprite().makeGraphic(FlxG.width, FlxG.height, 0xFF001A08));
 
 		// "матричный дождь"
 		rain = new FlxTypedGroup<FlxText>();
 		add(rain);
-		for (i in 0...40)
+		for (i in 0...54)
 		{
-			var column = new FlxText(i * 32, FlxG.random.float(-700, 0), 32, randomColumn(), 20);
-			column.setFormat(Paths.font("vcr.ttf"), 20, GREEN, CENTER);
-			column.alpha = FlxG.random.float(0.1, 0.45);
-			column.velocity.y = FlxG.random.float(80, 260);
+			var column = new FlxText(i * 24, FlxG.random.float(-700, 0), 24, randomColumn(), 18);
+			column.setFormat(Paths.font("vcr.ttf"), 18, GREEN, CENTER);
+			column.alpha = FlxG.random.float(0.08, 0.4);
+			column.velocity.y = FlxG.random.float(80, 280);
 			rain.add(column);
 		}
 
-		title = new FlxText(0, 80, FlxG.width, "", 40);
-		title.setFormat(Paths.font("vcr.ttf"), 40, GREEN, CENTER);
-		add(title);
+		console = new FlxText(60, 40, FlxG.width - 120, "", 26);
+		console.setFormat(Paths.font("vcr.ttf"), 26, GREEN, LEFT, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
+		add(console);
 
 		for (i in 0...YEARS.length)
 		{
-			var card = new FlxSprite().makeGraphic(360, 240, FlxColor.WHITE);
-			card.x = FlxG.width / 2 + (i - YEARS.length / 2) * 440 + 40;
-			card.y = 260;
+			var x:Float = FlxG.width / 2 + (i - (YEARS.length - 1) / 2) * 390 - 170;
+			var card = new FlxSprite(x, FlxG.height + i * 80).makeGraphic(340, 260, FlxColor.WHITE);
 			cards.push(card);
 			add(card);
 
-			var label = new FlxText(card.x, card.y + 85, card.width, Std.string(YEARS[i]), 64);
-			label.setFormat(Paths.font("vcr.ttf"), 64, GREEN, CENTER);
+			var label = new FlxText(x, 0, 340, Std.string(YEARS[i]), 84);
+			label.setFormat(Paths.font("vcr.ttf"), 84, GREEN, CENTER);
 			labels.push(label);
 			add(label);
+
+			var name = new FlxText(x, 0, 340, NAMES[i], 26);
+			name.setFormat(Paths.font("vcr.ttf"), 26, GREEN, CENTER);
+			names.push(name);
+			add(name);
 		}
 
-		var hint = new FlxText(0, FlxG.height - 60, FlxG.width, "CLICK A YEAR  /  ARROWS + ENTER", 20);
-		hint.setFormat(Paths.font("vcr.ttf"), 20, GREEN, CENTER);
-		add(hint);
+		counter = new FlxText(0, FlxG.height / 2 - 120, FlxG.width, "", 200);
+		counter.setFormat(Paths.font("vcr.ttf"), 200, GREEN, CENTER, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
+		counter.borderSize = 6;
+		counter.visible = false;
+		add(counter);
+
+		// полосы помех
+		for (i in 0...6)
+		{
+			var bar = new FlxSprite().makeGraphic(FlxG.width, 1, FlxColor.WHITE);
+			bar.alpha = 0;
+			glitches.push(bar);
+			add(bar);
+		}
+
+		// строки как на старом мониторе
+		var lines = new FlxSprite().makeGraphic(FlxG.width, FlxG.height, FlxColor.TRANSPARENT, true);
+		var y:Int = 0;
+		while (y < FlxG.height)
+		{
+			flixel.util.FlxSpriteUtil.drawRect(lines, 0, y, FlxG.width, 2, 0x55000000);
+			y += 5;
+		}
+		add(lines);
 
 		// музыка машины времени: music/timemachineost.ogg
 		var theme = Paths.music('timemachineost');
@@ -89,10 +129,7 @@ class VersionSelectState extends MusicBeatState
 	override function update(elapsed:Float)
 	{
 		super.update(elapsed);
-
-		// печатающийся заголовок
-		typed = Math.min(typed + elapsed * 25, TITLE.length);
-		title.text = TITLE.substr(0, Std.int(typed));
+		time += elapsed;
 
 		for (column in rain)
 		{
@@ -103,15 +140,50 @@ class VersionSelectState extends MusicBeatState
 			}
 		}
 
+		// помехи
+		for (bar in glitches)
+		{
+			bar.alpha *= Math.exp(-elapsed * 12);
+			if (FlxG.random.bool(chosen ? 25 : 1.2))
+			{
+				bar.y = FlxG.random.float(0, FlxG.height);
+				bar.scale.y = FlxG.random.float(2, chosen ? 40 : 12);
+				bar.color = FlxG.random.bool() ? GREEN : 0xFFFF2A6D;
+				bar.alpha = FlxG.random.float(0.15, 0.6);
+			}
+		}
+
+		if (chosen)
+		{
+			updateRewind(elapsed);
+			return;
+		}
+
+		// загрузка терминала, клик или Enter пропускают
+		var full:String = BOOT.join('\n');
+		var before:Int = Std.int(typed);
+		typed = Math.min(typed + elapsed * 70, full.length);
+		if (!ready && before > 3 && (controls.ACCEPT || FlxG.mouse.justPressed)) typed = full.length;
+		console.text = full.substr(0, Std.int(typed)) + ((time % 0.6 < 0.3) ? '#' : '');
+
+		var wasReady:Bool = ready;
+		ready = typed >= full.length;
+
 		for (i in 0...cards.length)
 		{
-			var target:Float = (i == curSelected) ? 1.12 : 0.95;
+			var selected:Bool = (i == curSelected);
+			var targetY:Float = ready ? (selected ? 260 : 290) + Math.sin(time * 2 + i) * 8 : FlxG.height + 40;
+			cards[i].y = FlxMath.lerp(targetY, cards[i].y, Math.exp(-elapsed * 8));
+
+			var target:Float = selected ? 1.1 : 0.9;
 			var scale:Float = FlxMath.lerp(target, cards[i].scale.x, Math.exp(-elapsed * 12));
 			cards[i].scale.set(scale, scale);
 			labels[i].scale.set(scale, scale);
+			labels[i].y = cards[i].y + 65;
+			names[i].y = cards[i].y + 185;
 		}
 
-		if (chosen) return;
+		if (!ready || !wasReady) return;
 
 		for (i in 0...cards.length)
 		{
@@ -125,6 +197,63 @@ class VersionSelectState extends MusicBeatState
 		if (controls.ACCEPT) choose();
 	}
 
+	// перемотка: цифры года крутятся от текущего к выбранному
+	function updateRewind(elapsed:Float)
+	{
+		rewind += elapsed;
+
+		for (i in 0...cards.length)
+		{
+			cards[i].y += elapsed * (400 + i * 150) * rewind * 4;
+			labels[i].y = cards[i].y + 65;
+			names[i].y = cards[i].y + 185;
+		}
+
+		var progress:Float = Math.min(1, rewind / 1.8);
+		var value:Int = Math.round(FlxMath.lerp(startYear, year, FlxEase.quadInOut(progress)));
+		if (startYear == year && progress < 0.85) value = year - FlxG.random.int(1, 9);
+
+		if (value != shownYear)
+		{
+			shownYear = value;
+			FlxG.sound.play(Paths.sound('scrollMenu'), 0.5);
+			counter.scale.set(1.25, 1.25);
+		}
+		counter.text = Std.string(progress >= 1 ? year : value);
+		var scale:Float = FlxMath.lerp(1, counter.scale.x, Math.exp(-elapsed * 12));
+		counter.scale.set(scale, scale);
+		counter.x = FlxG.random.float(-6, 6) * (1 - progress);
+
+		if (progress >= 1 && !arrived)
+		{
+			arrived = true;
+			console.text += '\n> ARRIVED: ' + year;
+			FlxG.sound.play(Paths.sound('confirmMenu'));
+			FlxG.camera.flash(GREEN, 0.6);
+			FlxTween.tween(FlxG.camera, {zoom: 3}, 0.8, {ease: FlxEase.expoIn, startDelay: 0.4});
+		}
+
+		if (rewind > 3.1) leave();
+	}
+
+	var left:Bool = false;
+	function leave()
+	{
+		if (left) return;
+		left = true;
+		FlxG.mouse.visible = false;
+
+		// заставка проигрывается заново, уже с музыкой и картинками выбранного года
+		if (FlxG.sound.music != null)
+		{
+			FlxG.sound.music.stop();
+			FlxG.sound.music = null;
+		}
+		TitleState.initialized = false;
+		TitleState.closedState = false;
+		MusicBeatState.switchState(new TitleState());
+	}
+
 	function changeSelection(change:Int)
 	{
 		if (change != 0) FlxG.sound.play(Paths.sound('scrollMenu'));
@@ -134,7 +263,7 @@ class VersionSelectState extends MusicBeatState
 		{
 			var selected:Bool = (i == curSelected);
 			cards[i].color = selected ? GREEN : 0xFF003D18;
-			labels[i].color = selected ? FlxColor.BLACK : GREEN;
+			labels[i].color = names[i].color = selected ? FlxColor.BLACK : GREEN;
 		}
 	}
 
@@ -142,34 +271,23 @@ class VersionSelectState extends MusicBeatState
 	{
 		if (chosen) return;
 		chosen = true;
+		picked = true;
 		year = YEARS[curSelected];
 
+		if (FlxG.sound.music != null) FlxG.sound.music.fadeOut(2.5);
 		FlxG.sound.play(Paths.sound('confirmMenu'));
-		picked = true;
-		if (FlxG.sound.music != null) FlxG.sound.music.fadeOut(0.9);
-		FlxG.camera.flash(GREEN, 0.5);
-		FlxG.camera.shake(0.01, 0.8);
-		FlxTween.tween(FlxG.camera, {zoom: 2.5}, 1, {ease: FlxEase.expoIn});
-
-		new FlxTimer().start(1, function(tmr:FlxTimer)
-		{
-			FlxG.mouse.visible = false;
-			// заставка проигрывается заново, уже с музыкой и картинками выбранного года
-			if (FlxG.sound.music != null)
-			{
-				FlxG.sound.music.stop();
-				FlxG.sound.music = null;
-			}
-			TitleState.initialized = false;
-			TitleState.closedState = false;
-			MusicBeatState.switchState(new TitleState());
-		});
+		FlxG.camera.flash(GREEN, 0.3);
+		FlxG.camera.shake(0.012, 1.8);
+		console.text = '> TARGET: ' + year + '\n> ENGAGING TIME DRIVE...';
+		counter.text = Std.string(startYear);
+		counter.visible = true;
+		FlxG.mouse.visible = false;
 	}
 
 	static function randomColumn():String
 	{
 		var text:String = "";
-		for (i in 0...FlxG.random.int(8, 22))
+		for (i in 0...FlxG.random.int(8, 24))
 			text += CHARS.charAt(FlxG.random.int(0, CHARS.length - 1)) + "\n";
 		return text;
 	}
