@@ -86,6 +86,7 @@ class StoryMenuState extends MusicBeatState
 		if (loadedWeeks.length < 1)
 			trackText.text = "COMING SOON";
 
+		FlxG.mouse.visible = true;
 		changeWeek();
 		for (i in 0...weekTexts.length)
 			weekTexts[i].y = targetY(i);
@@ -134,9 +135,26 @@ class StoryMenuState extends MusicBeatState
 			if (controls.UI_DOWN_P) changeWeek(1);
 			if (FlxG.mouse.wheel != 0) changeWeek(-FlxG.mouse.wheel);
 
+			// клик по неделе выбирает её, клик по выбранной или по картинке запускает
+			if (FlxG.mouse.justPressed && loadedWeeks.length > 0)
+			{
+				var clicked:Int = -1;
+				for (i in 0...weekTexts.length)
+					if (weekTexts[i].visible && FlxG.mouse.overlaps(weekTexts[i])) clicked = i;
+
+				if (clicked == curWeek || (clicked < 0 && FlxG.mouse.overlaps(art)))
+				{
+					selectWeek();
+					super.update(elapsed);
+					return;
+				}
+				else if (clicked >= 0) changeWeek(clicked - curWeek);
+			}
+
 			if (controls.BACK)
 			{
 				selectedWeek = true;
+				FlxG.mouse.visible = false;
 				FlxG.sound.play(Paths.sound('cancelMenu'));
 				MusicBeatState.switchState(new MainMenuState());
 			}
@@ -235,6 +253,7 @@ class StoryMenuState extends MusicBeatState
 		}
 
 		selectedWeek = true;
+		FlxG.mouse.visible = false;
 		FlxG.sound.play(Paths.sound('confirmMenu'));
 		FlxG.camera.flash(FlxColor.WHITE, 0.4);
 		art.bump(0.15);

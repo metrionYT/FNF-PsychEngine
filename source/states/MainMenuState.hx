@@ -70,6 +70,7 @@ class MainMenuState extends MusicBeatState
 		info.setFormat(Paths.font("vcr.ttf"), 16, FlxColor.WHITE, LEFT, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
 		add(info);
 
+		FlxG.mouse.visible = true;
 		if (curSelected >= optionShit.length) curSelected = 0;
 		changeItem();
 
@@ -101,6 +102,20 @@ class MainMenuState extends MusicBeatState
 
 		if (!selectedSomethin)
 		{
+			// мышка: навёл - выбрал, клик - открыл
+			for (i in 0...menuItems.members.length)
+			{
+				if (!FlxG.mouse.overlaps(menuItems.members[i])) continue;
+				if (i != curSelected && (FlxG.mouse.justMoved || FlxG.mouse.justPressed))
+					changeItem(i - curSelected);
+				if (FlxG.mouse.justPressed)
+				{
+					confirm();
+					super.update(elapsed);
+					return;
+				}
+			}
+
 			if (controls.UI_UP_P)
 				changeItem(-1);
 
@@ -137,6 +152,7 @@ class MainMenuState extends MusicBeatState
 	function confirm()
 	{
 		selectedSomethin = true;
+		FlxG.mouse.visible = false;
 		FlxG.sound.play(Paths.sound('confirmMenu'));
 		FlxFlicker.flicker(menuItems.members[curSelected], 1, 0.06, true);
 		art.bump(0.2);

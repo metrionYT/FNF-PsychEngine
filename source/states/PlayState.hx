@@ -829,11 +829,6 @@ class PlayState extends MusicBeatState
 
 	public function startVideo(name:String)
 	{
-		// ВРЕМЕННО: видео пропускаются, проверяем, из-за них ли падают недели
-		inCutscene = true;
-		new FlxTimer().start(0.1, function(tmr:FlxTimer) startAndEnd());
-		return;
-
 		#if VIDEOS_ALLOWED
 		inCutscene = true;
 
