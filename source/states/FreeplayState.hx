@@ -108,8 +108,8 @@ class FreeplayState extends MusicBeatState
 		bg.updateHitbox();
 		bg.screenCenter();
 
-		art = new MenuPic(700, 120, 500, 500);
-		art.floatPower = 10;
+		art = new MenuPic(640, 100, 640, 640); // вплотную к правому и нижнему краю
+		art.floatPower = 8;
 		add(art);
 
 		grpSongs = new FlxTypedGroup<Alphabet>();
@@ -121,7 +121,10 @@ class FreeplayState extends MusicBeatState
 			songText.targetY = i;
 			grpSongs.add(songText);
 
-			songText.scaleX = Math.min(1, 470 / songText.width);
+			// ровный столбик слева, буквы чуть меньше
+			songText.scaleX = Math.min(0.75, 440 / songText.width);
+			songText.scaleY = 0.75;
+			songText.distancePerItem.x = 0;
 			songText.snapToPosition();
 
 			Mods.currentModDirectory = songs[i].folder;
@@ -547,7 +550,7 @@ class FreeplayState extends MusicBeatState
 		var pic:String = 'song_' + Paths.formatToSongPath(songs[curSelected].songName);
 		if (!MenuPic.hasArt(pic)) pic = 'song_default';
 		art.load(pic, songs[curSelected].color);
-		art.slideIn();
+		art.slideIn(60);
 	}
 
 	override function beatHit()

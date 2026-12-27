@@ -50,7 +50,7 @@ class MainMenuState extends MusicBeatState
 		bg.updateHitbox();
 		add(bg);
 
-		art = new MenuPic(660, 80, 560, 560);
+		art = new MenuPic(580, 40, 700, 700); // низ уходит за экран, чтобы не висел в воздухе
 		art.floatPower = 12;
 		add(art);
 
@@ -60,7 +60,7 @@ class MainMenuState extends MusicBeatState
 		var spacing:Float = 600 / optionShit.length;
 		for (i in 0...optionShit.length)
 		{
-			var item = new MenuPic(60 + i * 20, 70 + i * spacing, 400, 85);
+			var item = new MenuPic(40 + i * 20, 70 + i * spacing, 500, 125);
 			item.load('btn_' + optionShit[i], COLORS[i % COLORS.length], optionShit[i].replace('_', ' ').toUpperCase());
 			item.slideIn(-500 - i * 200);
 			menuItems.add(item);
@@ -185,7 +185,7 @@ class MainMenuState extends MusicBeatState
 		{
 			var item = menuItems.members[i];
 			var selected:Bool = (i == curSelected);
-			item.homeX = 60 + i * 20 + (selected ? 70 : 0);
+			item.homeX = 40 + i * 20 + (selected ? 70 : 0);
 			item.color = selected ? FlxColor.WHITE : 0xFF888888;
 			if (selected) item.bump(0.1);
 		}
