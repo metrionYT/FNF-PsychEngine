@@ -840,10 +840,12 @@ class PlayState extends MusicBeatState
 		#end
 		{
 			FlxG.log.warn('Couldnt find video file: ' + name);
+			#if LUA_ALLOWED addTextToDebug('VIDEO NOT FOUND: ' + filepath, FlxColor.RED); #end
 			startAndEnd();
 			return;
 		}
 
+		#if LUA_ALLOWED addTextToDebug('VIDEO: ' + filepath, FlxColor.LIME); #end
 		var video:VideoHandler = new VideoHandler();
 			#if (hxCodec >= "3.0.0")
 			// Recent versions

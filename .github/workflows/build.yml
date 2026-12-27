@@ -38,6 +38,12 @@ jobs:
         shell: cmd
         run: haxelib run lime build windows -release
 
+      - name: Check video player files
+        shell: bash
+        run: |
+          cd export/release/windows/bin
+          echo "::notice::dll: $(ls *.dll | tr '\n' ' ')| plugin dlls: $(find plugins -name '*.dll' 2>/dev/null | wc -l) | plugins.dat: $(ls plugins/plugins.dat 2>/dev/null || echo no)"
+
       - uses: actions/upload-artifact@v4
         with:
           name: windows-build
