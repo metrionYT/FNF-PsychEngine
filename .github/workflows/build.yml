@@ -38,6 +38,17 @@ jobs:
         shell: cmd
         run: haxelib run lime build windows -release
 
+      # hxCodec не кладёт сам VLC в сборку, берём его с официального сайта
+      - name: Add VLC player files
+        shell: bash
+        run: |
+          curl -fL --retry 3 -o vlc.zip https://download.videolan.org/pub/videolan/vlc/3.0.21/win64/vlc-3.0.21-win64.zip
+          7z x -y vlc.zip > /dev/null
+          BIN=export/release/windows/bin
+          cp vlc-3.0.21/libvlc.dll vlc-3.0.21/libvlccore.dll "$BIN/"
+          cp -r vlc-3.0.21/plugins "$BIN/"
+          cp vlc-3.0.21/COPYING.txt "$BIN/VLC-LICENSE.txt"
+
       - name: Check video player files
         shell: bash
         run: |
