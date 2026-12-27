@@ -91,6 +91,9 @@ class OldMainMenuState extends MusicBeatState
 			menuItem.screenCenter(X);
 		}
 
+		var modVer = VersionSelectState.hint("UP/DOWN - choose   ENTER - open   ESC - time machine");
+		modVer.y = FlxG.height - 64;
+		add(modVer);
 		var psychVer:FlxText = new FlxText(12, FlxG.height - 44, 0, "Psych Engine v" + psychEngineVersion, 12);
 		psychVer.scrollFactor.set();
 		psychVer.setFormat("VCR OSD Mono", 16, FlxColor.WHITE, LEFT, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);

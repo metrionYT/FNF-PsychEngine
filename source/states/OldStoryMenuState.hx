@@ -183,6 +183,7 @@ class OldStoryMenuState extends MusicBeatState
 		changeWeek();
 		changeDifficulty();
 
+		add(VersionSelectState.hint("UP/DOWN - week   ENTER - play   CTRL - gameplay changers   RESET - reset score   ESC - back"));
 		super.create();
 	}
 

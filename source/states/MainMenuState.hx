@@ -46,8 +46,10 @@ class MainMenuState extends MusicBeatState
 
 		var bg:FlxSprite = new FlxSprite().loadGraphic(Paths.image(MenuPic.hasArt('main_bg') ? 'custom/main_bg' : 'menuBG'));
 		bg.antialiasing = ClientPrefs.data.antialiasing;
-		bg.setGraphicSize(FlxG.width, FlxG.height);
+		bg.setGraphicSize(Std.int(FlxG.width * 1.1), Std.int(FlxG.height * 1.1));
 		bg.updateHitbox();
+		bg.screenCenter();
+		bg.scrollFactor.set(0.5, 0.5);
 		add(bg);
 
 		art = new MenuPic(580, 40, 700, 700); // низ уходит за экран, чтобы не висел в воздухе
@@ -66,9 +68,7 @@ class MainMenuState extends MusicBeatState
 			menuItems.add(item);
 		}
 
-		var info:FlxText = new FlxText(12, FlxG.height - 24, 0, "VERSION " + VersionSelectState.year + "  /  ESC - TIME MACHINE", 16);
-		info.setFormat(Paths.font("vcr.ttf"), 16, FlxColor.WHITE, LEFT, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
-		add(info);
+		add(VersionSelectState.hint("MOUSE / ARROWS - choose   ENTER - open   ESC - time machine"));
 
 		FlxG.mouse.visible = true;
 		if (curSelected >= optionShit.length) curSelected = 0;
@@ -99,6 +99,8 @@ class MainMenuState extends MusicBeatState
 					FreeplayState.vocals.volume += 0.5 * elapsed;
 			}
 		}
+
+		VersionSelectState.swayCamera(elapsed);
 
 		if (!selectedSomethin)
 		{

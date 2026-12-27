@@ -39,6 +39,51 @@ class VersionSelectState extends MusicBeatState
 	static function updateTitle()
 		lime.app.Application.current.window.title = NAMES[YEARS.indexOf(year)];
 
+	// подпись внизу меню: название версии + управление
+	public static function hint(controlsText:String):FlxText
+	{
+		var text = new FlxText(12, FlxG.height - 24, 0, NAMES[YEARS.indexOf(year)] + '  |  ' + controlsText, 16);
+		text.setFormat(Paths.font("vcr.ttf"), 16, FlxColor.WHITE, LEFT, FlxTextBorderStyle.OUTLINE, FlxColor.BLACK);
+		text.scrollFactor.set();
+		return text;
+	}
+
+	// камера мягко тянется за мышкой (только меню 2027)
+	public static function swayCamera(elapsed:Float)
+	{
+		var k:Float = Math.exp(-elapsed * 4);
+		FlxG.camera.scroll.x = FlxMath.lerp((FlxG.mouse.screenX - FlxG.width / 2) * 0.03, FlxG.camera.scroll.x, k);
+		FlxG.camera.scroll.y = FlxMath.lerp((FlxG.mouse.screenY - FlxG.height / 2) * 0.03, FlxG.camera.scroll.y, k);
+	}
+
+	// шуточные надписи, свой список: mods/data/timemachinewords.txt (по фразе на строку)
+	static function funnyWords():Array<String>
+	{
+		#if sys
+		var path:String = 'mods/data/timemachinewords.txt';
+		if (sys.FileSystem.exists(path))
+		{
+			var lines = [for (line in sys.io.File.getContent(path).split('\n')) if (line.trim() != '') line.trim()];
+			if (lines.length > 0) return lines;
+		}
+		#end
+		return ['metrion is cooked', 'skill issue', 'touch grass', 'metrion forgot the .json', 'who let metrion code',
+			'i love .json files', 'metrion vs homework', 'bro thinks he is a hacker', 'it works on my pc', '13 is lucky',
+			'metrion is 1k robux short', 'go to sleep', 'certified FNF moment', 'holiday arc'];
+	}
+
+	var words:Array<String>;
+	var wordGroup:FlxTypedGroup<FlxText>;
+
+	function resetWord(word:FlxText, y:Float)
+	{
+		word.text = FlxG.random.getObject(words);
+		word.setPosition(FlxG.random.float(0, FlxG.width - word.width), y);
+		word.velocity.y = FlxG.random.float(50, 130);
+		word.angle = FlxG.random.float(-12, 12);
+		word.alpha = FlxG.random.float(0.35, 0.7);
+	}
+
 	// Неделя относится к 2027, если у неё есть сложность "2027".
 	// Иначе год берётся из имени файла: weekm2021.json, weekm2026.json.
 	public static function weekAllowed(name:String):Bool
@@ -74,6 +119,17 @@ class VersionSelectState extends MusicBeatState
 			column.alpha = FlxG.random.float(0.08, 0.4);
 			column.velocity.y = FlxG.random.float(80, 280);
 			rain.add(column);
+		}
+
+		words = funnyWords();
+		wordGroup = new FlxTypedGroup<FlxText>();
+		add(wordGroup);
+		for (i in 0...9)
+		{
+			var word = new FlxText(0, 0, 0, '', 28);
+			word.setFormat(Paths.font("vcr.ttf"), 28, FlxColor.WHITE, LEFT, FlxTextBorderStyle.OUTLINE, GREEN);
+			resetWord(word, -60 + i * 90);
+			wordGroup.add(word);
 		}
 
 		console = new FlxText(60, 40, FlxG.width - 120, "", 26);
@@ -144,6 +200,9 @@ class VersionSelectState extends MusicBeatState
 				column.y = -column.height;
 			}
 		}
+
+		for (word in wordGroup)
+			if (word.y > FlxG.height) resetWord(word, -50);
 
 		// помехи
 		for (bar in glitches)

@@ -198,18 +198,30 @@ class Paths
 		return file;
 	}
 
-	inline static public function voices(song:String, postfix:String = null):Any
+	#if MODS_ALLOWED
+	static function has2027(songKey:String):Bool
+		return states.VersionSelectState.year == 2027 && FileSystem.exists(modsSounds('songs', songKey + '-2027'));
+	#end
+
+	static public function voices(song:String, postfix:String = null):Any
 	{
 		var songKey:String = '${formatToSongPath(song)}/Voices';
 		if(postfix != null) songKey += '-' + postfix;
-		//trace('songKey test: $songKey');
+		#if MODS_ALLOWED
+		if (has2027(songKey)) songKey += '-2027';
+		// чтобы к новой музыке не подмешался старый голос
+		else if (postfix != null && has2027('${formatToSongPath(song)}/Voices')) return null;
+		#end
 		var voices = returnSound(null, songKey, 'songs');
 		return voices;
 	}
 
-	inline static public function inst(song:String):Any
+	static public function inst(song:String):Any
 	{
 		var songKey:String = '${formatToSongPath(song)}/Inst';
+		#if MODS_ALLOWED
+		if (has2027(songKey)) songKey += '-2027';
+		#end
 		var inst = returnSound(null, songKey, 'songs');
 		return inst;
 	}

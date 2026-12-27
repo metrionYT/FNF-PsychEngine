@@ -54,8 +54,10 @@ class StoryMenuState extends MusicBeatState
 		WeekData.setDirectoryFromWeek();
 		var bg = new FlxSprite().loadGraphic(Paths.image(MenuPic.hasArt('story_bg') ? 'custom/story_bg' : 'menuDesat'));
 		bg.antialiasing = ClientPrefs.data.antialiasing;
-		bg.setGraphicSize(FlxG.width, FlxG.height);
+		bg.setGraphicSize(Std.int(FlxG.width * 1.1), Std.int(FlxG.height * 1.1));
 		bg.updateHitbox();
+		bg.screenCenter();
+		bg.scrollFactor.set(0.5, 0.5);
 		if (!MenuPic.hasArt('story_bg')) bg.color = 0xFF3A2A6A;
 		add(bg);
 
@@ -91,6 +93,7 @@ class StoryMenuState extends MusicBeatState
 		for (i in 0...weekTexts.length)
 			weekTexts[i].y = targetY(i);
 
+		add(VersionSelectState.hint("UP/DOWN - week   ENTER - play   CTRL - gameplay changers   RESET - reset score   ESC - back"));
 		super.create();
 	}
 
@@ -106,6 +109,7 @@ class StoryMenuState extends MusicBeatState
 
 	override function update(elapsed:Float)
 	{
+		VersionSelectState.swayCamera(elapsed);
 		if (FlxG.sound.music != null) Conductor.songPosition = FlxG.sound.music.time;
 
 		if (frameCount > 1)

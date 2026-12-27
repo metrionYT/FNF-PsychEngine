@@ -597,7 +597,10 @@ class PlayState extends MusicBeatState
 
 		// SONG SPECIFIC SCRIPTS
 		#if (LUA_ALLOWED || HSCRIPT_ALLOWED)
-		for (folder in Mods.directoriesWithFile(Paths.getSharedPath(), 'data/$songName/'))
+		// если есть data/<песня>/2027/, версия 2027 берёт скрипты только оттуда
+		var scriptDir:String = 'data/$songName/';
+		if (has2027Folder()) scriptDir += '2027/';
+		for (folder in Mods.directoriesWithFile(Paths.getSharedPath(), scriptDir))
 			for (file in FileSystem.readDirectory(folder))
 			{
 				#if LUA_ALLOWED
@@ -1302,14 +1305,15 @@ class PlayState extends MusicBeatState
 		// NEW SHIT
 		noteData = songData.notes;
 
-		var file:String = Paths.json(songName + '/events');
+		var eventsName:String = has2027Folder() ? 'events-2027' : 'events';
+		var file:String = Paths.json(songName + '/' + eventsName);
 		#if MODS_ALLOWED
-		if (FileSystem.exists(Paths.modsJson(songName + '/events')) || FileSystem.exists(file))
+		if (FileSystem.exists(Paths.modsJson(songName + '/' + eventsName)) || FileSystem.exists(file))
 		#else
 		if (OpenFlAssets.exists(file))
 		#end
 		{
-			var eventsData:Array<Dynamic> = Song.loadFromJson('events', songName).events;
+			var eventsData:Array<Dynamic> = Song.loadFromJson(eventsName, songName).events;
 			for (event in eventsData) //Event Notes
 				for (i in 0...event[1].length)
 					makeEvent(event, i);
@@ -1626,8 +1630,35 @@ class PlayState extends MusicBeatState
 	var freezeCamera:Bool = false;
 	var allowDebugKeys:Bool = true;
 
+	var leanX:Float = 0;
+	var leanY:Float = 0;
+	var leanTime:Float = 0;
+
+	function has2027Folder():Bool
+		return VersionSelectState.year == 2027
+			&& Mods.directoriesWithFile(Paths.getSharedPath(), 'data/$songName/2027/').length > 0;
+
+	function leanCamera(note:Note, playerNote:Bool)
+	{
+		if (VersionSelectState.year != 2027 || SONG.notes[curSection] == null) return;
+		if ((SONG.notes[curSection].mustHitSection == true) != playerNote) return;
+		var dir:Int = Std.int(Math.abs(note.noteData)) % 4;
+		leanX = (dir == 0) ? -28 : (dir == 3) ? 28 : 0;
+		leanY = (dir == 2) ? -28 : (dir == 1) ? 28 : 0;
+		leanTime = 0.35;
+	}
+
 	override public function update(elapsed:Float)
 	{
+		if (VersionSelectState.year == 2027 && !paused)
+		{
+			leanTime -= elapsed;
+			if (leanTime <= 0) leanX = leanY = 0;
+			var k:Float = Math.exp(-elapsed * 6 * playbackRate);
+			FlxG.camera.targetOffset.x = FlxMath.lerp(leanX, FlxG.camera.targetOffset.x, k);
+			FlxG.camera.targetOffset.y = FlxMath.lerp(leanY, FlxG.camera.targetOffset.y, k);
+		}
+
 		if(!inCutscene && !paused && !freezeCamera) {
 			FlxG.camera.followLerp = 2.4 * cameraSpeed * playbackRate;
 			if(!startingSong && !endingSong && boyfriend.getAnimationName().startsWith('idle')) {
@@ -2905,6 +2936,7 @@ class PlayState extends MusicBeatState
 		if(opponentVocals.length <= 0) vocals.volume = 1;
 		strumPlayAnim(true, Std.int(Math.abs(note.noteData)), Conductor.stepCrochet * 1.25 / 1000 / playbackRate);
 		note.hitByOpponent = true;
+		leanCamera(note, false);
 		
 		var result:Dynamic = callOnLuas('opponentNoteHit', [notes.members.indexOf(note), Math.abs(note.noteData), note.noteType, note.isSustainNote]);
 		if(result != LuaUtils.Function_Stop && result != LuaUtils.Function_StopHScript && result != LuaUtils.Function_StopAll) callOnHScript('opponentNoteHit', [note]);
@@ -2925,6 +2957,7 @@ class PlayState extends MusicBeatState
 		if(result != LuaUtils.Function_Stop && result != LuaUtils.Function_StopHScript && result != LuaUtils.Function_StopAll) callOnHScript('goodNoteHitPre', [note]);
 
 		note.wasGoodHit = true;
+		if (!note.hitCausesMiss) leanCamera(note, true);
 
 		if (ClientPrefs.data.hitsoundVolume > 0 && !note.hitsoundDisabled)
 			FlxG.sound.play(Paths.sound(note.hitsound), ClientPrefs.data.hitsoundVolume);
